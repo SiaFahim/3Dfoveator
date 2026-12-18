@@ -106,12 +106,12 @@ export class PerceptualSceneMemory {
   }
 
   /**
-   * Computes retained sharpness/acuity fraction [0..1] for an anchor.
-   * First brief glance retains ~0.62 acuity (vivid color, noticeably softer than live fovea);
-   * repeated consolidation visits push retained acuity toward ~0.95!
+   * Retained sharpness/acuity fraction [0..1] for an anchor.
+   * First glance retains ~0.70 acuity (clearly legible & vivid, noticeably softer than live fovea);
+   * repeated consolidation visits push retained acuity toward ~0.96!
    */
   public static retainedAcuity(anchor: MemoryAnchor): number {
-    const cap = 0.62 + 0.34 * anchor.consolidation;
+    const cap = 0.7 + 0.26 * anchor.consolidation;
     return Math.max(0, Math.min(0.96, anchor.strength * cap));
   }
 
@@ -120,7 +120,7 @@ export class PerceptualSceneMemory {
    * strongly even on a single glance!
    */
   public static retainedColor(anchor: MemoryAnchor): number {
-    return Math.max(0, Math.min(1, Math.pow(anchor.strength, 0.72) * (0.86 + 0.14 * anchor.consolidation)));
+    return Math.max(0, Math.min(1, Math.pow(anchor.strength, 0.55) * (0.92 + 0.08 * anchor.consolidation)));
   }
 
   /**
@@ -139,13 +139,13 @@ export class PerceptualSceneMemory {
 
     for (const a of this.anchors) {
       const d = dist3(fragPos, a.position);
-      const maxR = a.radius * 2.15;
+      const maxR = a.radius * 1.85;
       if (d > maxR) continue;
 
-      // Surface normal alignment prevents bleeding around 90° corners
-      const nAlign = dot3(nFrag, a.normal);
-      if (nAlign < 0.3) continue;
-      const normalWeight = Math.min(1, (nAlign - 0.3) / 0.55);
+      // Reject strictly perpendicular 90° corners while smoothly supporting curved petals/sculptures
+      const nAlign = Math.abs(dot3(nFrag, a.normal));
+      if (nAlign < 0.15) continue;
+      const normalWeight = Math.min(1, (nAlign - 0.15) / 0.55);
 
       // Current view direction vs stored inspection view direction
       const curView = normalize3({
@@ -154,15 +154,15 @@ export class PerceptualSceneMemory {
         z: observerPos.z - a.position.z,
       });
       const vDot = dot3(curView, a.viewDir);
-      if (vDot < 0.32) continue;
-      const angleWeight = Math.min(1, (vDot - 0.32) / 0.52);
+      if (vDot < 0.28) continue;
+      const angleWeight = Math.min(1, (vDot - 0.28) / 0.54);
 
       // Resolution cap if observer walked much closer than when they originally glanced at it
       const currDist = Math.max(0.2, dist3(observerPos, a.position));
-      const distResCap = Math.min(1, a.inspectDist / currDist);
+      const distResCap = Math.min(1, (a.inspectDist * 1.15) / currDist);
 
-      // Smooth Gaussian spatial envelope
-      const radial = Math.exp(-Math.pow(d / Math.max(0.08, a.radius), 2) * 1.15);
+      // Flat-top super-Gaussian spatial plateau across the inspected surface
+      const radial = Math.exp(-Math.pow(d / Math.max(0.15, a.radius), 3.0) * 0.85);
       const weight = radial * normalWeight * angleWeight;
 
       const ac = PerceptualSceneMemory.retainedAcuity(a) * weight * distResCap;
@@ -210,8 +210,8 @@ export class PerceptualSceneMemory {
       });
       const norm = normalize3(input.hitNormal);
 
-      // World-space foveal inspection radius ~ tan(4.8°) * distance
-      const baseRadius = Math.max(0.18, Math.min(3.8, inspectDist * Math.tan((4.8 * Math.PI) / 180)));
+      // Generous parafoveal/object-gist world radius (~9.5° visual angle) so full inspected signs & blooms stay coherent
+      const baseRadius = Math.max(0.48, Math.min(5.2, inspectDist * Math.tan((9.5 * Math.PI) / 180)));
 
       // Search for an existing nearby anchor on the same surface (or nearby screenUV in POV-locked)
       let matched: MemoryAnchor | null = null;
@@ -219,12 +219,12 @@ export class PerceptualSceneMemory {
 
       for (const a of this.anchors) {
         const dWorld = dist3(a.position, input.hitPos);
-        const mergeDist = Math.max(a.radius, baseRadius) * 0.82;
-        const sameFace = dot3(a.normal, norm) > 0.45;
+        const mergeDist = Math.max(a.radius, baseRadius) * 0.72;
+        const sameFace = Math.abs(dot3(a.normal, norm)) > 0.35;
         const dScreen = Math.hypot(a.screenUV.x - input.gazeScreenUV.x, a.screenUV.y - input.gazeScreenUV.y);
 
         if (input.mode === 'pov-locked') {
-          if (dScreen < 0.068 && dScreen < bestScore) {
+          if (dScreen < 0.085 && dScreen < bestScore) {
             bestScore = dScreen;
             matched = a;
           }
@@ -237,12 +237,12 @@ export class PerceptualSceneMemory {
       if (matched) {
         const isRevisit =
           this.lastFixatedAnchorId !== matched.id &&
-          input.elapsedSec - matched.lastVisitedSec > 0.35;
+          input.elapsedSec - matched.lastVisitedSec > 0.3;
 
         matched.currentlyFixated = true;
         matched.lastVisitedSec = input.elapsedSec;
         // Blend anchor metadata slightly toward newest inspection
-        const blend = Math.min(0.25, dt * 3.0);
+        const blend = Math.min(0.22, dt * 2.6);
         matched.position.x += (input.hitPos.x - matched.position.x) * blend;
         matched.position.y += (input.hitPos.y - matched.position.y) * blend;
         matched.position.z += (input.hitPos.z - matched.position.z) * blend;
@@ -259,18 +259,18 @@ export class PerceptualSceneMemory {
         matched.inspectDist = Math.min(matched.inspectDist, inspectDist);
         matched.screenUV = { ...input.gazeScreenUV };
 
-        // Fast encoding up to full trace strength
-        matched.strength = Math.min(1, matched.strength + dt * 2.8);
+        // Fast encoding up to full trace strength (~180ms glance fills trace!)
+        matched.strength = Math.min(1, matched.strength + dt * 4.5);
 
         if (isRevisit) {
           matched.visits += 1;
-          // Distinct revisit jump in consolidation!
-          matched.consolidation = Math.min(1, matched.consolidation + 0.24 * (1 - matched.consolidation * 0.45));
+          // Distinct revisit jump in consolidation -> noticeably sharper retained detail & much slower decay!
+          matched.consolidation = Math.min(1, matched.consolidation + 0.28 * (1 - matched.consolidation * 0.4));
         } else {
           // Gentle sustained-dwell consolidation
-          matched.consolidation = Math.min(1, matched.consolidation + dt * 0.14 * (1 - matched.consolidation));
+          matched.consolidation = Math.min(1, matched.consolidation + dt * 0.16 * (1 - matched.consolidation));
         }
-        matched.radius = Math.max(matched.radius, baseRadius * (1 + matched.consolidation * 0.28));
+        matched.radius = Math.max(matched.radius, baseRadius * (1 + matched.consolidation * 0.32));
         this.lastFixatedAnchorId = matched.id;
       } else {
         const created: MemoryAnchor = {
@@ -281,8 +281,8 @@ export class PerceptualSceneMemory {
           inspectDist,
           radius: baseRadius,
           screenUV: { ...input.gazeScreenUV },
-          strength: Math.min(1, 0.35 + dt * 2.8),
-          consolidation: 0.05,
+          strength: Math.min(1, 0.58 + dt * 4.2),
+          consolidation: 0.06,
           visits: 1,
           lastVisitedSec: input.elapsedSec,
           currentlyFixated: true,
@@ -292,13 +292,13 @@ export class PerceptualSceneMemory {
       }
     }
 
-    // 4. Temporal forgetting of non-fixated anchors (consolidated anchors decay much more slowly!)
+    // 4. Temporal forgetting of non-fixated anchors (first glance ~12s half-life; consolidated up to ~60s!)
     const persistenceScale = Math.max(0.3, Math.min(3.0, input.persistence));
-    const baseDecayRate = 0.095 / persistenceScale; // ~7.3s base half-life before consolidation
+    const baseDecayRate = 0.058 / persistenceScale;
     for (const a of this.anchors) {
       if (a.currentlyFixated) continue;
       // Consolidated traces persist up to 5x longer!
-      const effectiveRate = baseDecayRate / (1 + 4.2 * a.consolidation);
+      const effectiveRate = baseDecayRate / (1 + 4.4 * a.consolidation);
       a.strength *= Math.exp(-effectiveRate * dt);
     }
 

@@ -362,10 +362,11 @@ void main() {
       vec4 meta = uMemMeta[i];
 
       if (uMemoryMode == 1) {
-        // Strict POV-Locked screen-space memory field
+        // Strict POV-Locked screen-space memory field (generous flat-top parafoveal plateau)
         vec2 duvDeg = (uv - meta.xy) * 2.0 * uHalfFovDeg;
         float eMem = length(duvDeg);
-        float env = exp(-pow(eMem / (6.2 + meta.w * 2.5), 2.0));
+        float plateauDeg = 9.5 + meta.w * 4.5;
+        float env = exp(-pow(eMem / plateauDeg, 3.0) * 0.85);
         memAcuity = max(memAcuity, normAc.w * env);
         memColor = max(memColor, viewCol.w * env);
         memCons = max(memCons, meta.w * env);
@@ -373,19 +374,20 @@ void main() {
         // 3D World-Anchored reprojection with automatic occlusion, normal, angle & distance-res checks
         vec3 toFrag = worldPos - posRad.xyz;
         float dWorld = length(toFrag);
-        float rad = max(0.08, posRad.w);
-        if (dWorld > rad * 2.2) continue;
+        float rad = max(0.15, posRad.w);
+        if (dWorld > rad * 1.9) continue;
 
         float nAlign = abs(dot(fragNormal, normAc.xyz));
-        float normalW = smoothstep(0.28, 0.85, nAlign);
+        float normalW = smoothstep(0.15, 0.70, nAlign);
 
         vec3 curView = normalize(uCameraPos - posRad.xyz);
-        float angleW = smoothstep(0.32, 0.84, dot(curView, viewCol.xyz));
+        float angleW = smoothstep(0.28, 0.82, dot(curView, viewCol.xyz));
 
         float curDist = max(0.2, length(uCameraPos - posRad.xyz));
-        float distCap = clamp(meta.z / curDist, 0.0, 1.0);
+        float distCap = clamp((meta.z * 1.15) / curDist, 0.0, 1.0);
 
-        float radialW = exp(-pow(dWorld / rad, 2.0) * 1.15);
+        // Flat-top super-Gaussian spatial envelope so inspected signs & blooms stay uniformly clear
+        float radialW = exp(-pow(dWorld / rad, 3.0) * 0.85);
         float w = radialW * normalW * angleW;
 
         memAcuity = max(memAcuity, normAc.w * w * distCap);
@@ -397,7 +399,6 @@ void main() {
 
   // ---- Retinal Cortical Magnification LOD + Crystalline Lens Accommodation DoF ----
   float retLodBase = log2(1.0 + eccDeg / max(0.5, uE2Deg));
-  float retLod = retLodBase * (1.0 - memAcuity * 0.90);
 
   // Thin-lens Circle of Confusion tied smoothly to fixated object's distance
   float dofLod = 0.0;
@@ -411,15 +412,24 @@ void main() {
     dofLod = min(5.2, log2(1.0 + cocPx));
   }
 
-  // Quadrature PSF fusion: sigma_total = sqrt(sigma_ret^2 + sigma_dof^2)
-  float sRet = max(0.0, exp2(retLod) - 1.0);
-  float sDof = max(0.0, exp2(dofLod) - 1.0);
-  float totalLod = clamp(log2(1.0 + length(vec2(sRet, sDof))), 0.0, 6.0);
+  // Baseline unremembered quadrature blur (retinal eccentricity + lens accommodation DoF)
+  float sRetBase = max(0.0, exp2(retLodBase) - 1.0);
+  float sDofBase = max(0.0, exp2(dofLod) - 1.0);
+  float baselineLod = clamp(log2(1.0 + length(vec2(sRetBase, sDofBase))), 0.0, 6.0);
+
+  // Perceptual 3D Scene Memory cortical reconstruction:
+  // - 1st glance (memCons ~ 0.06): clearly readable elevated detail (LOD ~ 1.15, softer than live fovea 0.0)
+  // - Repeated revisits (memCons -> 1.0): consolidates resolution finer and finer (down to LOD ~ 0.18)
+  // - Naturally overrides both peripheral retinal blur AND transient lens-accommodation blur on remembered surfaces,
+  //   while decaying smoothly back toward baselineLod as memory fades!
+  float memTargetLod = mix(1.18, 0.18, clamp(memCons, 0.0, 1.0));
+  float memPull = smoothstep(0.04, 0.68, memAcuity);
+  float totalLod = mix(baselineLod, min(baselineLod, memTargetLod), memPull);
 
   // ---- World-Locked Bouma's Law Radial Peripheral Crowding ----
   vec2 sampleUv = uv;
   if (uCrowdingStr > 0.001 && eccDeg > 3.2) {
-    float crowdFactor = smoothstep(3.2, 28.0, eccDeg) * uCrowdingStr * (1.0 - memAcuity * 0.85);
+    float crowdFactor = smoothstep(3.2, 28.0, eccDeg) * uCrowdingStr * (1.0 - memPull * 0.92);
     vec2 radialDir = normalize(uv - uGazeSrcUV + vec2(0.00001));
     vec2 tangentDir = vec2(-radialDir.y, radialDir.x);
 
@@ -439,8 +449,9 @@ void main() {
   // Sample 7-level linear-light Gaussian pyramid with smooth cubic interpolation
   vec3 blurredLin = samplePyramidCubic(sampleUv, totalLod);
 
-  // Apply HPE LMS opponent cone falloff + Purkinje rod shift
-  float colorEcc = eccDeg * (1.0 - memColor * 0.88);
+  // Apply HPE LMS opponent cone falloff + Purkinje rod shift (vivid remembered color restored!)
+  float colorPull = smoothstep(0.04, 0.65, memColor);
+  float colorEcc = eccDeg * (1.0 - colorPull * 0.96);
   vec3 retinalLin = applyOpponentConeAndPurkinje(blurredLin, colorEcc);
 
   // Concave dome / Retinal V1 subtle optical surface depth cue

@@ -31,9 +31,9 @@ describe('3D Perceptual Scene Memory (Trans-Saccadic Consolidation & Reprojectio
     }
 
     const firstGlance = mem.evaluateWorldPoint(pointA, normalFront, observer);
-    expect(firstGlance.color).toBeGreaterThan(0.75);
-    expect(firstGlance.acuity).toBeGreaterThan(0.45);
-    expect(firstGlance.acuity).toBeLessThan(0.72); // Softer than live fovea on first glance!
+    expect(firstGlance.color).toBeGreaterThan(0.85);
+    expect(firstGlance.acuity).toBeGreaterThan(0.55);
+    expect(firstGlance.acuity).toBeLessThan(0.78); // Softer than live fovea on first glance!
 
     // Shift gaze to B for 1.0s
     for (let i = 0; i < 20; i++) {
@@ -97,8 +97,8 @@ describe('3D Perceptual Scene Memory (Trans-Saccadic Consolidation & Reprojectio
     expect(consolidated.consolidation).toBeGreaterThan(0.5);
     expect(consolidated.acuity).toBeGreaterThan(firstGlance.acuity + 0.12);
 
-    // Neglect A for 35 seconds while gazing at B -> gradual forgetting
-    for (let i = 0; i < 350; i++) {
+    // Neglect A for 75 seconds while gazing at B -> gradual forgetting
+    for (let i = 0; i < 750; i++) {
       t += 0.1;
       mem.update({
         enabled: true,
@@ -116,7 +116,7 @@ describe('3D Perceptual Scene Memory (Trans-Saccadic Consolidation & Reprojectio
       });
     }
     const decayed = mem.evaluateWorldPoint(pointA, normalFront, observer);
-    expect(decayed.acuity).toBeLessThan(consolidated.acuity * 0.6);
+    expect(decayed.acuity).toBeLessThan(consolidated.acuity * 0.65);
   });
 
   it('handles 3D World-Anchored parallax, occlusion/angle invalidation vs POV-Locked strict decay', () => {
