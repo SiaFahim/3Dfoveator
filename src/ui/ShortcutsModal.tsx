@@ -87,8 +87,8 @@ export function ShortcutsModal({ open, onClose }: ShortcutsModalProps) {
               <td>Toggle Free-Flow Pointer + Gaze Co-Calibration over live 3D</td>
             </tr>
             <tr>
-              <td>1 / 2 / 3</td>
-              <td>Switch Courtyard, Botanical Glasshouse, or Calibration Range</td>
+              <td>1 – 6</td>
+              <td>Switch Redwood, Zen Garden, Harbor, Courtyard, Glasshouse, or Optical Lab</td>
             </tr>
           </tbody>
         </table>

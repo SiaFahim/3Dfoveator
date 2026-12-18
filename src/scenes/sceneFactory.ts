@@ -3,6 +3,12 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { ObstacleBox } from '../engine/fpsController';
 import type { SceneId, SceneMetadata } from '../types';
 import {
+  buildMediterraneanHarborScene,
+  buildRedwoodForestScene,
+  buildZenStudyScene,
+  NATURAL_SCENE_CATALOG,
+} from './naturalScenes';
+import {
   createArchitecturalSignTexture,
   createBotanicalPlaqueTexture,
   createChromaticOpponentChart,
@@ -50,6 +56,9 @@ export const SCENE_CATALOG: Record<Exclude<SceneId, 'custom'>, SceneMetadata> = 
     spawnPitch: -0.01,
     bounds: { minX: -5.4, maxX: 5.4, minZ: -18.5, maxZ: 3.5, minY: 0.85, maxY: 4.2 },
   },
+  forest: NATURAL_SCENE_CATALOG.forest,
+  zenstudio: NATURAL_SCENE_CATALOG.zenstudio,
+  harbor: NATURAL_SCENE_CATALOG.harbor,
 };
 
 function createSkyDome(topHex: number, horizonHex: number, bottomHex: number): THREE.Mesh {
@@ -1239,6 +1248,12 @@ export function buildPresetScene(id: Exclude<SceneId, 'custom'>): BuiltScene {
       return buildGlasshouseScene();
     case 'calibration':
       return buildCalibrationRangeScene();
+    case 'forest':
+      return buildRedwoodForestScene();
+    case 'zenstudio':
+      return buildZenStudyScene();
+    case 'harbor':
+      return buildMediterraneanHarborScene();
   }
 }
 

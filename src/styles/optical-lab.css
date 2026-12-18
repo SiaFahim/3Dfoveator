@@ -173,24 +173,29 @@ body,
 .scene-pills {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
+}
+
+.opt-btn.is-scene-pill {
+  padding: 4px 7px;
+  font-size: 0.7rem;
 }
 
 .telemetry-strip {
-  gap: 14px;
-  padding: 6px 14px;
+  gap: 11px;
+  padding: 6px 12px;
 }
 
 .telemetry-cell {
   display: flex;
   flex-direction: column;
   gap: 1px;
-  min-width: 56px;
+  min-width: 48px;
 }
 
 .telemetry-cell.is-primary {
-  min-width: 78px;
-  padding-right: 12px;
+  min-width: 70px;
+  padding-right: 10px;
   border-right: 1px solid var(--hairline);
 }
 
@@ -205,9 +210,10 @@ body,
 
 .telemetry-value {
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   color: var(--text-primary);
   line-height: 1.25;
 }
@@ -218,14 +224,14 @@ body,
 }
 
 .telemetry-target-pill {
-  max-width: 240px;
+  max-width: 175px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--text-secondary);
-  padding: 4px 9px;
+  padding: 4px 8px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--hairline);
   background: rgba(255, 255, 255, 0.03);
@@ -1089,12 +1095,12 @@ dialog.opt-dialog[open]:where(:not([data-closing])) {
   font-size: 0.76rem;
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1280px) {
   .telemetry-target-pill {
     display: none;
   }
   .telemetry-strip {
-    gap: 10px;
+    gap: 9px;
     padding: 6px 10px;
   }
 }

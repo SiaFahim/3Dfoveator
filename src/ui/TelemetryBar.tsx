@@ -11,10 +11,13 @@ interface TelemetryBarProps {
   onOpenShortcuts: () => void;
 }
 
-const PRESET_SCENES: Array<{ id: Exclude<SceneId, 'custom'>; label: string }> = [
-  { id: 'courtyard', label: 'Courtyard' },
-  { id: 'glasshouse', label: 'Glasshouse' },
-  { id: 'calibration', label: 'Calibration' },
+const PRESET_SCENES: Array<{ id: Exclude<SceneId, 'custom'>; label: string; title: string }> = [
+  { id: 'forest', label: 'Redwood', title: 'Redwood Forest Clearing & Mountain Stream (1)' },
+  { id: 'zenstudio', label: 'Zen Garden', title: 'Sunlit Kyoto Cedar Study & Zen Garden (2)' },
+  { id: 'harbor', label: 'Harbor', title: 'Mediterranean Cliffside Harbor & Market (3)' },
+  { id: 'courtyard', label: 'Courtyard', title: 'Twilight Neon Courtyard Atrium (4)' },
+  { id: 'glasshouse', label: 'Glasshouse', title: 'Botanical Glasshouse Conservatory (5)' },
+  { id: 'calibration', label: 'Optical Lab', title: 'Precision 1m/3m/8m/20m Calibration Range (6)' },
 ];
 
 export function TelemetryBar({
@@ -43,8 +46,9 @@ export function TelemetryBar({
             <button
               key={s.id}
               type="button"
-              className="opt-btn is-compact"
+              className="opt-btn is-compact is-scene-pill"
               aria-pressed={sceneId === s.id}
+              title={s.title}
               onClick={() => onSelectScene(s.id)}
             >
               {s.label}
@@ -52,12 +56,12 @@ export function TelemetryBar({
           ))}
           <button
             type="button"
-            className="opt-btn is-compact"
+            className="opt-btn is-compact is-scene-pill"
             aria-pressed={sceneId === 'custom'}
             onClick={onOpenAssetModal}
             title="Load custom .glb, .gltf, or 360° panorama"
           >
-            {sceneId === 'custom' && customSceneName ? customSceneName.slice(0, 14) : '+ Asset'}
+            {sceneId === 'custom' && customSceneName ? customSceneName.slice(0, 12) : '+ Asset'}
           </button>
         </div>
       </div>

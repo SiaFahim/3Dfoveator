@@ -1,4 +1,11 @@
-export type SceneId = 'courtyard' | 'glasshouse' | 'calibration' | 'custom';
+export type SceneId =
+  | 'courtyard'
+  | 'glasshouse'
+  | 'calibration'
+  | 'forest'
+  | 'zenstudio'
+  | 'harbor'
+  | 'custom';
 
 export type ViewMode =
   | 'binocular'
@@ -69,7 +76,7 @@ export interface SimulationConfig {
 }
 
 export const DEFAULT_CONFIG: SimulationConfig = {
-  sceneId: 'courtyard',
+  sceneId: 'forest',
   viewMode: 'binocular',
   stereoArrangement: 'parallel',
   curvatureMode: 'flat',

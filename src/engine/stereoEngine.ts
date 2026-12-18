@@ -312,7 +312,9 @@ export class StereoFoveationEngine {
     this.quadScene.add(this.quadMesh);
 
     // Load initial curated 3D environment
-    this.builtScene = buildPresetScene('courtyard');
+    this.builtScene = buildPresetScene(
+      this.config.sceneId === 'custom' ? 'forest' : this.config.sceneId
+    );
     this.fps.applySceneSpawn(this.builtScene.metadata, this.builtScene.obstacles);
 
     this.resize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight);

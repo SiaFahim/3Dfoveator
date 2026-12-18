@@ -351,12 +351,21 @@ export function App() {
           void handleToggleCoCalibration();
           break;
         case '1':
-          patchConfig({ sceneId: 'courtyard' });
+          patchConfig({ sceneId: 'forest' });
           break;
         case '2':
-          patchConfig({ sceneId: 'glasshouse' });
+          patchConfig({ sceneId: 'zenstudio' });
           break;
         case '3':
+          patchConfig({ sceneId: 'harbor' });
+          break;
+        case '4':
+          patchConfig({ sceneId: 'courtyard' });
+          break;
+        case '5':
+          patchConfig({ sceneId: 'glasshouse' });
+          break;
+        case '6':
           patchConfig({ sceneId: 'calibration' });
           break;
         case '?':

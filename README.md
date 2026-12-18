@@ -7,6 +7,9 @@ Interactive **3D binocular stereo foveated vision** web laboratory built with We
 ## Capabilities
 
 ### 1. Real-Time 3D Environments & First-Person Observer
+- **Redwood Forest Clearing & Mountain Stream**: sculpted mossy Pacific Northwest terrain, animated sunlit mountain stream, multi-tiered furrowed-bark coastal redwoods with alpha-cutout conifer boughs, Western Sword Ferns, wildflowers, rustic footbridge, distant misty mountain ridges, golden sunbeams, and high-DPI topographic trailhead sign.
+- **Sunlit Kyoto Cedar Study & Zen Garden Veranda**: interior hinoki cedar and tatami study with backlit *washi shoji* screens, walnut scholar's desk with open illustrated botanical journal, celadon teacup, cast-iron *tetsubin*, miniature pine bonsai, raked *karesansui* gravel bed, granite *tōrō* lantern, bamboo grove, and autumn crimson Japanese maples with drifting petals.
+- **Mediterranean Cliffside Harbor & Coastal Market**: terraced sunlit limestone promenade overlooking an animated turquoise Mediterranean bay, hand-lettered trattoria & ferry chalkboard, Amalfi citrus & olive crates, ochre stucco townhouses with blue shutters and cascading bougainvillea, moored wooden fishing boats, circling seabirds, and a cliffside lighthouse.
 - **Twilight Neon Courtyard / Architectural Atrium**: multi-depth high-DPI typography signage (2.2 m, 6.5 m, 10.5 m, 18.0 m), rain-slicked basalt reflections, water channel, layered colonnade corridors, and warm/cool chromatic contrast.
 - **Botanical Glasshouse Conservatory**: layered foliage and blooms spanning red–green ($L - M$) and blue–yellow ($S - \frac{L+M}{2}$) opponent axes across foreground, midground, and vaulted iron-and-glass arches.
 - **Precision Optical Calibration Range**: metric depth stations at `1.0 m`, `3.0 m`, `8.0 m`, and `20.0 m` featuring Vernier hyperacuity bars, Siemens star, Landolt-C optotypes, rotating crown-glass dispersion prism, isoluminant opponent gratings, and ETDRS/Snellen chart.
