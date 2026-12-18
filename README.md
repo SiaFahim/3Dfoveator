@@ -1,5 +1,7 @@
 # 3Dfoveator
 
+**Live HTTPS Demo:** https://foveator-3d-866785255597.us-central1.run.app
+
 Interactive **3D binocular stereo foveated vision** web laboratory built with WebGL2, Three.js, custom GLSL ES 3.00 post-processing shaders, self-hosted MediaPipe FaceLandmarker eye tracking, and 3D trans-saccadic perceptual scene memory.
 
 ## Capabilities
